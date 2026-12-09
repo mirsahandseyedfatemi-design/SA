@@ -1,10 +1,31 @@
 
+const RESPONSE_URL = "https://script.google.com/macros/s/AKfycbxMJW9gps7NxnNPoVuJCRE-Vv3U32mWZN-ZhJuokKLg0-lCZnqn5wbh14Z_r_L0XQ/exec";
+
 document.addEventListener("DOMContentLoaded", () => {
   createGallery();
   setupLetter();
   setupRejectButton();
   setupAcceptButton();
 });
+
+/* ارسال پاسخ‌ها به Google Sheets */
+function sendResponse(response, date = "انتخاب نشده") {
+  const data = {
+    response: response,
+    date: date
+  };
+
+  fetch(RESPONSE_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify(data)
+  }).catch((error) => {
+    console.error("خطا در ارسال پاسخ:", error);
+  });
+}
 
 /* ساخت گالری عکس‌ها */
 function createGallery() {
@@ -14,6 +35,18 @@ function createGallery() {
   if (!gallery) return;
 
   gallery.innerHTML = "";
+
+  const captions = [
+    "اولین نگاه هامون❤️",
+    "اولین بوسه هامون🌷",
+    "اولین تولد💕",
+    "دومین تولد ❤️",
+    "جبه قند من🌹",
+    "به وقت شیطونی کردن💕",
+    "حتی تو سرد ترین هوا ❤️",
+    "بچه های آینده مون💗",
+    "همه ی زندگیم❤️"
+  ];
 
   for (let number = 1; number <= 9; number++) {
     const card = document.createElement("article");
@@ -46,18 +79,6 @@ function createGallery() {
 
     frame.appendChild(image);
     frame.appendChild(placeholder);
-
-    const captions = [
-    "اولین نگاه هامون❤️",
-    "اولین بوسه هامون🌷",
-    "اولین تولد💕",
-    "دومین تولد ❤️",
-    "جبه قند من🌹",
-    "به وقت شیطونی کردن💕",
-    "حتی تو سرد ترین هوا ❤️",
-    "بچه های آینده مون💗",
-    "همه ی زندگیم❤️"
-    ];
 
     const caption = document.createElement("p");
     caption.className = "photo-caption";
@@ -114,8 +135,14 @@ function setupRejectButton() {
   ];
 
   let clickCount = 0;
+  let responseSent = false;
 
   button.addEventListener("click", () => {
+    if (!responseSent) {
+      sendResponse("رد کرد");
+      responseSent = true;
+    }
+
     if (clickCount < messages.length) {
       button.textContent = messages[clickCount];
       clickCount++;
@@ -147,6 +174,8 @@ function setupAcceptButton() {
   }
 
   acceptButton.addEventListener("click", () => {
+    sendResponse("قبول کرد");
+
     choiceButtons.hidden = true;
     acceptFlow.hidden = false;
 
@@ -202,6 +231,8 @@ function setupAcceptButton() {
   dateButtons.forEach((button) => {
     button.addEventListener("click", () => {
       const selectedDate = button.dataset.date;
+
+      sendResponse("قبول کرد", selectedDate);
 
       dateArea.hidden = true;
       finalMessage.textContent =
